@@ -1,0 +1,17 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import EstudoIndice from "../../components/estudo/EstudoIndice.vue";
+---
+
+<Layout
+  title="Estudo — Bicho do Dia"
+  og={{
+    title: "Estudo — animais e casos clínicos",
+    description:
+      "Ferramenta de estudo: explore as espécies e os casos clínicos do jogo com descrições técnicas.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <EstudoIndice client:only="vue" />
+  </main>
+</Layout>

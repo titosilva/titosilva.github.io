@@ -1,0 +1,17 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+import DesafioClinico from "../../../../components/DesafioClinico.vue";
+---
+
+<Layout
+  title="Desafio Clínico — Modo prática | Bicho do Dia"
+  og={{
+    title: "Desafio Clínico — Modo prática",
+    description:
+      "Treine o diagnóstico sem limite: um caso clínico aleatório é sorteado a cada rodada.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <DesafioClinico client:only="vue" mode="practice" />
+  </main>
+</Layout>

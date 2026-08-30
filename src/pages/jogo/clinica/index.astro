@@ -1,0 +1,17 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import DesafioClinico from "../../../components/DesafioClinico.vue";
+---
+
+<Layout
+  title="Desafio Clínico — Bicho do Dia"
+  og={{
+    title: "Desafio Clínico — diagnostique a doença do dia",
+    description:
+      "Um jogo de diagnóstico veterinário: descubra a doença a partir dos sintomas revelados a cada tentativa.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <DesafioClinico client:only="vue" />
+  </main>
+</Layout>

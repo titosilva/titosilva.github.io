@@ -1,0 +1,17 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import BichoDoDia from "../../../components/BichoDoDia.vue";
+---
+
+<Layout
+  title="Fauna — Modo prática | Bicho do Dia"
+  og={{
+    title: "Bicho do Dia — Modo prática (Fauna)",
+    description:
+      "Treine sem limite: um animal aleatório é ocultado a cada rodada. Adivinhe comparando características técnicas.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <BichoDoDia client:only="vue" mode="practice" />
+  </main>
+</Layout>

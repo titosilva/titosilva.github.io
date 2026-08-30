@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import type { Animal, MatchState } from "../data/game/types";
 import { PLAYABLE } from "../data/game/animals";
-import { TRAITS, FREE_HINT_KEY } from "../data/game/traits";
+import { TRAITS } from "../data/game/traits";
 import { TRAIT_INFO } from "../data/game/traitInfo";
 import {
   bumpStreak,
@@ -10,11 +10,17 @@ import {
   localDateString,
   lockedReveals,
   pickDaily,
-  revealValue,
   type Streak,
 } from "../data/game/engine";
 
 const GAME_URL = "https://titosilva.github.io/jogo";
+const DAILY_URL = "/jogo";
+const CLINICA_URL = "/jogo/clinica";
+const PRACTICE_URL = "/jogo/pratica";
+const ESTUDO_URL = "/estudo";
+
+const props = defineProps<{ mode?: "daily" | "practice" }>();
+const practice = props.mode === "practice";
 
 // --- i18n mínimo para o "chrome" do jogo (os termos biológicos ficam em PT) ---
 type Locale = "en" | "pt-br";
@@ -26,11 +32,14 @@ const T = {
     subtitle: "Um Wordle para veterinários e biólogos",
     howTitle: "Como jogar",
     how: [
-      "Todo dia há um organismo-alvo (animal, protozoário, fungo ou bactéria).",
+      "Jogo 1 — Fauna: descubra o animal-alvo do dia.",
       "Chute espécies: a cada chute, as características que batem com o alvo acendem.",
       "🟩 bate · 🟨 parcial (mesmo ramo / seta ↑↓) · ⬛ não bate · ⬜ não se aplica.",
       "Sem limite de chutes — vença com o menor número possível.",
+      "Tem também o Desafio Clínico: diagnostique a doença do dia pelos sintomas (jogo separado).",
     ],
+    clinicCta: "🔬 Jogar o Desafio Clínico",
+    suggestClinic: "Resolveu a Fauna! Que tal diagnosticar o caso clínico do dia?",
     hintLabel: "dica",
     placeholder: "Digite o nome de uma espécie…",
     guessBtn: "Chutar",
@@ -52,17 +61,27 @@ const T = {
     possibleValues: "Valores possíveis",
     close: "Fechar",
     helpFor: "O que é",
+    practiceTitle: "Fauna — Modo prática",
+    practiceSub: "Um animal aleatório foi ocultado. Jogue quantas vezes quiser!",
+    newRandom: "🎲 Novo animal",
+    detailsBtn: "📖 Ver detalhes do animal",
+    toDailyCta: "← Voltar ao desafio do dia",
+    practiceCta: "🎲 Modo prática (animal aleatório)",
+    studyCta: "📚 Explorar animais e casos",
   },
   en: {
     title: "Animal of the Day",
     subtitle: "A Wordle for vets and biologists",
     howTitle: "How to play",
     how: [
-      "Each day there is a target organism (animal, protozoan, fungus or bacterium).",
+      "Game 1 — Fauna: find the day's target animal.",
       "Guess species: on each guess, traits that match the target are revealed.",
       "🟩 match · 🟨 partial (same branch / arrow ↑↓) · ⬛ no match · ⬜ not applicable.",
       "No guess limit — win in as few guesses as possible.",
+      "There's also the Clinical Challenge: diagnose the day's disease from its symptoms (separate game).",
     ],
+    clinicCta: "🔬 Play the Clinical Challenge",
+    suggestClinic: "You solved Fauna! How about diagnosing today's clinical case?",
     hintLabel: "hint",
     placeholder: "Type a species name…",
     guessBtn: "Guess",
@@ -84,6 +103,13 @@ const T = {
     possibleValues: "Possible values",
     close: "Close",
     helpFor: "What is",
+    practiceTitle: "Fauna — Practice mode",
+    practiceSub: "A random animal is hidden. Play as many times as you like!",
+    newRandom: "🎲 New animal",
+    detailsBtn: "📖 See animal details",
+    toDailyCta: "← Back to the daily challenge",
+    practiceCta: "🎲 Practice mode (random animal)",
+    studyCta: "📚 Browse animals and cases",
   },
 } as const;
 
@@ -94,8 +120,12 @@ const traitLabel = (def: (typeof TRAITS)[number]) =>
 // --- Estado do jogo ---
 const pool = PLAYABLE;
 const dateStr = localDateString();
-const target = pickDaily(pool, dateStr);
+// Diário: mesmo alvo para todos, por data. Prática: alvo aleatório, sem persistência.
+const target = practice
+  ? pool[Math.floor(Math.random() * pool.length)]
+  : pickDaily(pool, dateStr);
 const storageKey = `bicho-do-dia:${dateStr}`;
+const animalDetailUrl = `/estudo/animais/${target.id}`;
 
 const guessIds = ref<string[]>([]);
 const query = ref("");
@@ -145,13 +175,8 @@ const results = computed(() => guesses.value.map((g) => evaluateGuess(g, target)
 const solved = computed(() => results.value.some((r) => r.correct));
 const locked = computed(() => lockedReveals(results.value, target));
 
-// A dica grátis (Reino) já vem revelada.
-const revealedBoard = computed<Record<string, string>>(() => {
-  const map: Record<string, string> = { ...locked.value };
-  const hintDef = TRAITS.find((d) => d.key === FREE_HINT_KEY);
-  if (hintDef) map[FREE_HINT_KEY] = revealValue(hintDef, target);
-  return map;
-});
+// Sem dica grátis: o tabuleiro começa 100% oculto e só acende pelos chutes.
+const revealedBoard = computed<Record<string, string>>(() => ({ ...locked.value }));
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -173,8 +198,9 @@ const suggestions = computed<Animal[]>(() => {
   );
 });
 
-// --- Persistência (localStorage, por data) ---
+// --- Persistência (localStorage, por data) — só no modo diário ---
 function save() {
+  if (practice) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify(guessIds.value));
   } catch {
@@ -182,12 +208,18 @@ function save() {
   }
 }
 function load() {
+  if (practice) return;
   try {
     const raw = localStorage.getItem(storageKey);
     if (raw) guessIds.value = JSON.parse(raw);
   } catch {
     /* ignore */
   }
+}
+
+/** Prática: sortear um novo animal recarrega a página (sem persistência). */
+function novoAleatorio() {
+  window.location.reload();
 }
 
 // --- Sequência (streak) de dias resolvidos ---
@@ -206,6 +238,7 @@ function loadStats(): Streak {
 
 /** Registra (idempotente) a vitória de hoje e atualiza a sequência. */
 function recordWin() {
+  if (practice) return;
   const next = bumpStreak(loadStats(), dateStr);
   try {
     localStorage.setItem(STATS_KEY, JSON.stringify(next));
@@ -297,6 +330,7 @@ onMounted(() => {
     if (e.key === "Escape") closeInfo();
   });
   load();
+  if (practice) return;
   // Se o jogo de hoje já estava resolvido, garante a sequência carregada.
   if (solved.value) recordWin();
   else streak.value = loadStats().streak;
@@ -307,8 +341,17 @@ onMounted(() => {
   <div class="w-full max-w-250 mx-auto px-4 pb-16">
     <!-- Cabeçalho -->
     <header class="text-center mt-4 mb-6">
-      <h1 class="text-4xl font-semibold text-primary-light">{{ t.title }}</h1>
-      <p class="text-white/70 mt-1">{{ t.subtitle }}</p>
+      <h1 class="text-4xl font-semibold text-primary-light">
+        {{ practice ? t.practiceTitle : t.title }}
+      </h1>
+      <p class="text-white/70 mt-1">{{ practice ? t.practiceSub : t.subtitle }}</p>
+      <a
+        v-if="practice"
+        :href="DAILY_URL"
+        class="inline-block mt-3 text-sm text-primary-light hover:opacity-80 underline underline-offset-4"
+      >
+        {{ t.toDailyCta }}
+      </a>
     </header>
 
     <!-- Como jogar -->
@@ -331,12 +374,27 @@ onMounted(() => {
       </p>
       <p class="text-white/80">{{ t.wonIn(results.length) }}</p>
       <p v-if="streak > 0" class="text-white/80">{{ t.streakLine(streak) }}</p>
-      <button
-        class="mt-3 px-4 py-2 rounded-md bg-secondary-light text-primary-darkest font-semibold cursor-pointer hover:opacity-90"
-        @click="share"
-      >
-        {{ copied ? t.copied : t.share }}
-      </button>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <button
+          class="px-4 py-2 rounded-md bg-secondary-light text-primary-darkest font-semibold cursor-pointer hover:opacity-90"
+          @click="share"
+        >
+          {{ copied ? t.copied : t.share }}
+        </button>
+        <a
+          :href="animalDetailUrl"
+          class="px-4 py-2 rounded-md border border-primary-light text-primary-light font-semibold hover:bg-primary-light hover:text-primary-darkest"
+        >
+          {{ t.detailsBtn }}
+        </a>
+        <button
+          v-if="practice"
+          class="px-4 py-2 rounded-md border border-primary-light text-primary-light font-semibold cursor-pointer hover:bg-primary-light hover:text-primary-darkest"
+          @click="novoAleatorio"
+        >
+          {{ t.newRandom }}
+        </button>
+      </div>
       <div class="mt-3">
         <a
           :href="reportUrl(target)"
@@ -426,11 +484,6 @@ onMounted(() => {
               traitLabel(def)
             }}</span>
             <div class="flex items-center gap-1 shrink-0">
-              <span
-                v-if="def.key === FREE_HINT_KEY"
-                class="text-[0.6rem] px-1 rounded bg-primary-light/30 text-primary-light"
-                >{{ t.hintLabel }}</span
-              >
               <button
                 type="button"
                 class="flex items-center justify-center w-4 h-4 rounded-full border border-primary-light/60 text-primary-light text-[0.6rem] leading-none cursor-pointer hover:bg-primary-light hover:text-primary-darkest"
@@ -493,6 +546,32 @@ onMounted(() => {
         </div>
       </div>
     </section>
+
+    <!-- Chamadas: Clínica, Modo prática e Estudo -->
+    <div class="mt-10 border-t border-primary-light/25 pt-8 text-center">
+      <p v-if="solved && !practice" class="text-white/80 mb-3">{{ t.suggestClinic }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <a
+          :href="CLINICA_URL"
+          class="inline-block px-4 py-2 rounded-md border border-primary-light text-primary-light font-semibold hover:bg-primary-light hover:text-primary-darkest"
+        >
+          {{ t.clinicCta }}
+        </a>
+        <a
+          v-if="!practice"
+          :href="PRACTICE_URL"
+          class="inline-block px-4 py-2 rounded-md border border-white/25 text-white/80 font-semibold hover:border-primary-light hover:text-primary-light"
+        >
+          {{ t.practiceCta }}
+        </a>
+        <a
+          :href="ESTUDO_URL"
+          class="inline-block px-4 py-2 rounded-md border border-white/25 text-white/80 font-semibold hover:border-primary-light hover:text-primary-light"
+        >
+          {{ t.studyCta }}
+        </a>
+      </div>
+    </div>
 
     <!-- Dialog de ajuda de uma característica -->
     <div
