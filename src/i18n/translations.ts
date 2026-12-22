@@ -63,6 +63,34 @@ export const translations = {
       empty: "No books found.",
       myNotes: "My notes >>",
     },
+    research: {
+      title: "Research",
+      intro:
+        "My research focuses on blockchain, distributed systems, and applied cryptography, carried out at the University of Brasília (UnB). Below are my publications and the conferences where I presented them.",
+      headings: {
+        journals: "Journal Articles",
+        international: "International Conferences",
+        national: "National Conferences and Workshops",
+      },
+      badges: {
+        openAccess: "Open access",
+      },
+      links: {
+        doi: "DOI",
+        pdf: "PDF",
+        proceedings: "Proceedings",
+        issue: "Full issue (PDF)",
+        program: "Program",
+        website: "Conference website",
+      },
+      credits: {
+        license: "Published under",
+        hostedPdf: "The PDF reproduces, unchanged, pages",
+        of: "of",
+        originalAt: "Original available at",
+        thePublisher: "the publisher's website",
+      },
+    },
     aboutMe: {
       heroSubtitle:
         '<span class="text-primary-light">Software Developer</span> and <span class="text-primary-light">Tech Lead</span> with 5+ years of experience in distributed systems, software architecture, and cloud solutions (Azure, AWS). Strong background in multiple programming languages, systems design, scalability, and technical leadership in B2B and SaaS environments.',
@@ -70,7 +98,6 @@ export const translations = {
         experience: "Experience",
         education: "Education",
         highlights: "Highlights and Recognitions",
-        publications: "Publications and Conferences",
       },
       titles: {
         engTechLead: "Software Engineer & Tech Lead",
@@ -120,7 +147,7 @@ export const translations = {
       },
       education: {
         bullets: [
-          "Authored publications and presented research at national and international conferences in blockchain, distributed systems, and cryptography.",
+          'Authored <a href="/research" class="underline text-blue-600">publications</a> and presented research at national and international conferences in blockchain, distributed systems, and cryptography.',
           'Designed and implemented cryptographic primitives for homomorphic hashing and homomorphic hiding schemes in Go (open-source project): <a href="https://github.com/titosilva/pdpr-go" class="underline text-blue-600" target="_blank">https://github.com/titosilva/pdpr-go</a>',
           'Designed and implemented blockchain architectures and custom consensus algorithms for digital rights management systems in Go (open-source project): <a href="https://github.com/titosilva/drmchain-pos" class="underline text-blue-600" target="_blank">https://github.com/titosilva/drmchain-pos</a>',
           "Served as a teaching assistant for Calculus I, delivering weekly classes, grading exams and assignments, and supporting students academically.",
@@ -132,25 +159,6 @@ export const translations = {
           "King of the Derivative Award — highest prize in a regional Calculus competition.",
           "1st Place, Regional Entry-Level Programming Marathon.",
           "Best Paper Award, WPOS 2023.",
-        ],
-      },
-      publications: {
-        subheadings: {
-          international: "International Conferences",
-          national: "National Conferences",
-          journals: "Scientific Journals",
-        },
-        international: [
-          "ICITS 2024 - International Conference on Information Technology & Systems, Chile",
-          "RECSI 2024 - Reunión Española de Criptología y Seguridad de la Información, Spain",
-        ],
-        national: [
-          "SBSeg 2024 - Brazilian Symposium on Information Security and Computer Systems, São Paulo, Brazil",
-          "WPOS 2023 - Workshop at University of Brasília, Brazil",
-          "WPOS 2024 - Workshop at University of Brasília, Brazil",
-        ],
-        journals: [
-          "Journal of the Brazilian Computer Society (JBCS) — Article accepted, awaiting publication",
         ],
       },
     },
@@ -191,6 +199,34 @@ export const translations = {
       empty: "Nenhum livro encontrado.",
       myNotes: "Minhas anotações >>",
     },
+    research: {
+      title: "Pesquisa",
+      intro:
+        "Minha pesquisa é focada em blockchain, sistemas distribuídos e criptografia aplicada, desenvolvida na Universidade de Brasília (UnB). Abaixo estão minhas publicações e as conferências onde as apresentei.",
+      headings: {
+        journals: "Artigos em Periódicos",
+        international: "Conferências Internacionais",
+        national: "Conferências e Workshops Nacionais",
+      },
+      badges: {
+        openAccess: "Acesso aberto",
+      },
+      links: {
+        doi: "DOI",
+        pdf: "PDF",
+        proceedings: "Anais",
+        issue: "Edição completa (PDF)",
+        program: "Programação",
+        website: "Site da conferência",
+      },
+      credits: {
+        license: "Publicado sob a licença",
+        hostedPdf: "O PDF reproduz, sem alterações, as páginas",
+        of: "de",
+        originalAt: "Original disponível no",
+        thePublisher: "site da editora",
+      },
+    },
     aboutMe: {
       heroSubtitle:
         '<span class="text-primary-light">Desenvolvedor de Software</span> e <span class="text-primary-light">Tech Lead</span> com mais de 5 anos de experiência em sistemas distribuídos, arquitetura de software e soluções em nuvem (Azure, AWS). Forte domínio de múltiplas linguagens de programação, design de sistemas, escalabilidade e liderança técnica em ambientes B2B e SaaS.',
@@ -198,7 +234,6 @@ export const translations = {
         experience: "Experiência",
         education: "Formação",
         highlights: "Destaques e Reconhecimentos",
-        publications: "Publicações e Conferências",
       },
       titles: {
         engTechLead: "Software Engineer & Tech Lead",
@@ -248,7 +283,7 @@ export const translations = {
       },
       education: {
         bullets: [
-          "Publicou trabalhos e apresentou pesquisas em conferências nacionais e internacionais nas áreas de blockchain, sistemas distribuídos e criptografia.",
+          'Publicou <a href="/research" class="underline text-blue-600">trabalhos</a> e apresentou pesquisas em conferências nacionais e internacionais nas áreas de blockchain, sistemas distribuídos e criptografia.',
           'Projetou e implementou primitivas criptográficas para esquemas de hash homomórfico e homomorphic hiding em Go (projeto open-source): <a href="https://github.com/titosilva/pdpr-go" class="underline text-blue-600" target="_blank">https://github.com/titosilva/pdpr-go</a>',
           'Projetou e implementou arquiteturas de blockchain e algoritmos de consenso customizados para sistemas de gestão de direitos digitais em Go (projeto open-source): <a href="https://github.com/titosilva/drmchain-pos" class="underline text-blue-600" target="_blank">https://github.com/titosilva/drmchain-pos</a>',
           "Atuou como monitor de Cálculo I, ministrando aulas semanais, corrigindo provas e trabalhos, e apoiando os alunos academicamente.",
@@ -260,25 +295,6 @@ export const translations = {
           "Prêmio Rei da Derivada — maior prêmio de uma competição regional de Cálculo.",
           "1º Lugar, Maratona Regional de Programação para Iniciantes.",
           "Prêmio de Melhor Artigo, WPOS 2023.",
-        ],
-      },
-      publications: {
-        subheadings: {
-          international: "Conferências Internacionais",
-          national: "Conferências Nacionais",
-          journals: "Periódicos Científicos",
-        },
-        international: [
-          "ICITS 2024 - Conferência Internacional de Tecnologia da Informação e Sistemas, Chile",
-          "RECSI 2024 - Reunión Española de Criptología y Seguridad de la Información, Espanha",
-        ],
-        national: [
-          "SBSeg 2024 - Simpósio Brasileiro de Segurança da Informação e de Sistemas Computacionais, São Paulo, Brasil",
-          "WPOS 2023 - Workshop na Universidade de Brasília, Brasil",
-          "WPOS 2024 - Workshop na Universidade de Brasília, Brasil",
-        ],
-        journals: [
-          "Revista da Sociedade Brasileira de Computação (JBCS) — Artigo aceito, aguardando publicação",
         ],
       },
     },
