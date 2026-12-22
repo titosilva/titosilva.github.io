@@ -1,0 +1,24 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import AnimalDetalhe from "../../../components/estudo/AnimalDetalhe.vue";
+import { PLAYABLE } from "../../../data/game/animals";
+
+export function getStaticPaths() {
+  return PLAYABLE.map((a) => ({ params: { id: a.id } }));
+}
+
+const { id } = Astro.params;
+const animal = PLAYABLE.find((a) => a.id === id);
+---
+
+<Layout
+  title={`${animal ? animal.nomeComum : "Animal"} — Estudo | Bicho do Dia`}
+  og={{
+    title: animal ? `${animal.nomeComum} (${animal.nomeCientifico})` : "Estudo",
+    description: "Ficha de estudo com descrição técnica da espécie.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <AnimalDetalhe client:only="vue" animalId={id} />
+  </main>
+</Layout>

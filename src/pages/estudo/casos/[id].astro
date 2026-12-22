@@ -1,0 +1,24 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import CasoDetalhe from "../../../components/estudo/CasoDetalhe.vue";
+import { PLAYABLE_DISEASES } from "../../../data/game/diseases";
+
+export function getStaticPaths() {
+  return PLAYABLE_DISEASES.map((d) => ({ params: { id: d.id } }));
+}
+
+const { id } = Astro.params;
+const caso = PLAYABLE_DISEASES.find((d) => d.id === id);
+---
+
+<Layout
+  title={`${caso ? caso.nomePt : "Caso"} — Estudo | Bicho do Dia`}
+  og={{
+    title: caso ? caso.nomePt : "Estudo",
+    description: "Ficha de estudo com descrição técnica do caso clínico.",
+  }}
+>
+  <main class="flex flex-col items-center px-2 pt-2 w-full">
+    <CasoDetalhe client:only="vue" casoId={id} />
+  </main>
+</Layout>

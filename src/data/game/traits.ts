@@ -12,9 +12,18 @@ export const CONSERVACAO_SCALE = ["LC", "NT", "VU", "EN", "CR", "EW"];
  *  - "Animal-only": viram "não se aplica" fora de Animalia.
  *  - Ordinais/numéricos: dão dica de seta ↑/↓.
  */
+// -----------------------------------------------------------------------------
+// Traits do jogo de Fauna.
+//
+// Desde a virada para "só Animalia" (os patógenos/vetores foram para o Desafio
+// Clínico), o conjunto foi enxugado para as características mais discriminantes e
+// que existem para todo animal — evitando o antigo "muro de N/A". A única que
+// pode dar N/A é `conservacao` (animais domésticos não são avaliados pela IUCN),
+// mantida pelo mecanismo de seta ↑/↓.
+//
+// Não há mais "dica grátis": o tabuleiro começa 100% oculto.
+// -----------------------------------------------------------------------------
 export const TRAITS: TraitDef[] = [
-  // --- Universais ---
-  { key: "reino", labelPt: "Reino/Domínio", labelEn: "Kingdom/Domain", kind: "categorical" },
   {
     key: "taxonomia",
     labelPt: "Taxonomia",
@@ -24,23 +33,11 @@ export const TRAITS: TraitDef[] = [
     hintEn: "yellow = same branch",
   },
   { key: "grupo", labelPt: "Grupo", labelEn: "Group", kind: "categorical" },
-  { key: "simetria", labelPt: "Simetria", labelEn: "Symmetry", kind: "categorical" },
-  { key: "reproducao", labelPt: "Reprodução", labelEn: "Reproduction", kind: "categorical" },
-  { key: "fecundacao", labelPt: "Fecundação", labelEn: "Fertilization", kind: "categorical" },
-  { key: "desenvolvimento", labelPt: "Desenvolvimento", labelEn: "Development", kind: "categorical" },
   { key: "habitat", labelPt: "Habitat", labelEn: "Habitat", kind: "categorical" },
   { key: "dieta", labelPt: "Dieta", labelEn: "Diet", kind: "categorical" },
-  { key: "zoonose", labelPt: "Zoonose?", labelEn: "Zoonosis?", kind: "categorical" },
-  { key: "relevancia", labelPt: "Relevância", labelEn: "Relevance", kind: "categorical" },
-
-  // --- Animal-only (N/A fora de Animalia) ---
+  { key: "reproducao", labelPt: "Reprodução", labelEn: "Reproduction", kind: "categorical" },
   { key: "termorregulacao", labelPt: "Termorregulação", labelEn: "Thermoregulation", kind: "categorical" },
   { key: "revestimento", labelPt: "Revestimento", labelEn: "Body covering", kind: "categorical" },
-  { key: "respiracao", labelPt: "Respiração", labelEn: "Respiration", kind: "categorical" },
-  { key: "esqueleto", labelPt: "Esqueleto", labelEn: "Skeleton", kind: "categorical" },
-  { key: "excrecao", labelPt: "Excreção N", labelEn: "N excretion", kind: "categorical" },
-
-  // --- Ordinais / numéricos ---
   {
     key: "conservacao",
     labelPt: "Conservação (IUCN)",
@@ -59,6 +56,3 @@ export const TRAITS: TraitDef[] = [
     hintEn: "arrow = target heavier/lighter",
   },
 ];
-
-/** A característica revelada de graça no início da rodada (a "dica"). */
-export const FREE_HINT_KEY = "reino";
