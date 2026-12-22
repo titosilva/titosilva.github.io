@@ -1,0 +1,168 @@
+---
+import { ExternalLink, FileText, Award, LockOpen } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import { researchEntries, SELF_AUTHOR, type ResearchCategory, type ResearchLinkKind } from '../data/research';
+import { translations } from '../i18n/translations';
+
+const t = translations.en.research;
+
+const sections: { category: ResearchCategory; key: string; label: string }[] = [
+	{ category: 'journal', key: 'research.headings.journals', label: t.headings.journals },
+	{ category: 'international', key: 'research.headings.international', label: t.headings.international },
+	{ category: 'national', key: 'research.headings.national', label: t.headings.national },
+];
+
+const linkLabel: Record<ResearchLinkKind, string> = t.links;
+---
+
+<Layout title="Research">
+	<section class="mx-auto py-8 max-w-300 px-5 w-full">
+		<h1 class="text-5xl font-bold text-primary-light mb-4" data-i18n="research.title">Research</h1>
+		<p class="text-xl mb-6" data-i18n="research.intro">{t.intro}</p>
+
+		{sections.map((section) => {
+			const entries = researchEntries.filter((e) => e.category === section.category);
+			if (entries.length === 0) return null;
+
+			return (
+				<>
+					<h2 class="mt-10 mb-4 text-2xl font-semibold border-b border-gray-300 pb-1" data-i18n={section.key}>
+						{section.label}
+					</h2>
+
+					<div class="flex flex-col gap-4">
+						{entries.map((entry) => (
+							<article class="border-2 border-primary-light rounded-md p-4">
+								<div class="flex flex-wrap items-center gap-2 mb-2">
+									<span class="text-sm font-semibold px-2 py-0.5 bg-primary-light text-primary-darkest rounded-md">
+										{entry.venueShort}
+									</span>
+									{entry.openAccess && (
+										<span class="inline-flex items-center gap-1 text-xs px-2 py-1 border border-primary-light rounded-md text-primary-light">
+											<LockOpen size="1em" />
+											<span data-i18n="research.badges.openAccess">{t.badges.openAccess}</span>
+										</span>
+									)}
+									{entry.award && (
+										<span class="inline-flex items-center gap-1 text-xs px-2 py-1 border border-yellow-400 rounded-md text-yellow-400">
+											<Award size="1em" />
+											<span data-i18n-en={entry.award.en} data-i18n-pt-br={entry.award.ptBr}>{entry.award.en}</span>
+										</span>
+									)}
+								</div>
+
+								{entry.title && (
+									<h3 class="text-lg font-semibold mb-1">
+										{entry.links.find((l) => l.kind === 'doi') ? (
+											<a
+												href={entry.links.find((l) => l.kind === 'doi')!.href}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="hover:underline underline-offset-4 hover:text-primary-light"
+											>
+												{entry.title}
+											</a>
+										) : (
+											entry.title
+										)}
+									</h3>
+								)}
+
+								{entry.authors && (
+									<div class="mb-1">
+										{entry.authors.map((author, i) => (
+											<>
+												{author === SELF_AUTHOR ? (
+													<strong class="text-primary-light">{author}</strong>
+												) : (
+													<span>{author}</span>
+												)}
+												{i < entry.authors!.length - 1 && ', '}
+											</>
+										))}
+									</div>
+								)}
+
+								<div class="italic" data-i18n-en={entry.venue.en} data-i18n-pt-br={entry.venue.ptBr}>
+									{entry.venue.en}
+								</div>
+
+								<div class="text-gray-400">
+									<span data-i18n-en={entry.location.en} data-i18n-pt-br={entry.location.ptBr}>{entry.location.en}</span>
+									<span> · </span>
+									<span data-i18n-en={entry.date.en} data-i18n-pt-br={entry.date.ptBr}>{entry.date.en}</span>
+								</div>
+
+								{entry.details && (
+									<div class="text-gray-400 text-sm" data-i18n-en={entry.details.en} data-i18n-pt-br={entry.details.ptBr}>
+										{entry.details.en}
+									</div>
+								)}
+
+								{(entry.links.length > 0 || entry.hostedPdf) && (
+									<div class="flex flex-wrap gap-3 mt-3">
+										{entry.hostedPdf && (
+											<a
+												href={entry.hostedPdf.href}
+												target="_blank"
+												rel="noopener"
+												class="inline-flex items-center gap-1 text-sm px-2 py-1 border border-primary-light rounded-md text-primary-light hover:bg-primary-light hover:text-primary-darkest"
+											>
+												<FileText size="1em" />
+												<span data-i18n="research.links.pdf">{linkLabel.pdf}</span>
+											</a>
+										)}
+										{entry.links.map((link) => (
+											<a
+												href={link.href}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="inline-flex items-center gap-1 text-sm px-2 py-1 border border-primary-light rounded-md text-primary-light hover:bg-primary-light hover:text-primary-darkest"
+											>
+												{link.kind === 'pdf' ? <FileText size="1em" /> : <ExternalLink size="1em" />}
+												<span data-i18n={`research.links.${link.kind}`}>{linkLabel[link.kind]}</span>
+											</a>
+										))}
+									</div>
+								)}
+
+								{(entry.license || entry.credit || entry.hostedPdf) && (
+									<div class="mt-3 pt-2 border-t border-gray-600 text-xs text-gray-400 space-y-1">
+										{(entry.credit || entry.license) && (
+											<div>
+												{entry.credit && (
+													<span data-i18n-en={entry.credit.en} data-i18n-pt-br={entry.credit.ptBr}>{entry.credit.en}</span>
+												)}
+												{entry.credit && entry.license && <span> · </span>}
+												{entry.license && (
+													<>
+														<span data-i18n="research.credits.license">{t.credits.license}</span>{' '}
+														<a href={entry.license.href} target="_blank" rel="noopener noreferrer license" class="underline hover:text-primary-light">
+															{entry.license.name}
+														</a>
+													</>
+												)}
+											</div>
+										)}
+										{entry.hostedPdf && (
+											<div>
+												<span data-i18n="research.credits.hostedPdf">{t.credits.hostedPdf}</span>{' '}
+												{entry.hostedPdf.pages}{' '}
+												<span data-i18n="research.credits.of">{t.credits.of}</span>{' '}
+												<em data-i18n-en={entry.hostedPdf.source.en} data-i18n-pt-br={entry.hostedPdf.source.ptBr}>{entry.hostedPdf.source.en}</em>.{' '}
+												<span data-i18n="research.credits.originalAt">{t.credits.originalAt}</span>{' '}
+												<a href={entry.hostedPdf.sourceHref} target="_blank" rel="noopener noreferrer" class="underline hover:text-primary-light" data-i18n="research.credits.thePublisher">
+													{t.credits.thePublisher}
+												</a>.
+											</div>
+										)}
+									</div>
+								)}
+							</article>
+						))}
+					</div>
+				</>
+			);
+		})}
+	</section>
+</Layout>
